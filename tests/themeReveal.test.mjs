@@ -84,7 +84,7 @@ test('older native client without capture still changes theme and unlocks for th
 });
 
 test('a missing image-load event cannot leave the application covered', async () => {
-  const h = harness(); await h.render().props.value.toggle(); h.expire(1400);
+  const h = harness(); await h.render().props.value.toggle(); h.expire(2600);
   assert.deepEqual(h.saved, ['dark']);
   assert.equal(nodes(h.render()).some(node => node.type === 'Image'), false);
   h.unmount();

@@ -15,7 +15,8 @@ const AgentUIContext = createContext(null);
 
 export function AgentUIProvider({ children }) {
   const { isDark, lang } = useTheme();
-  const [reducedMotion, setReducedMotion] = useState(true);
+  // Animate by default; an explicit OS accessibility preference still disables motion.
+  const [reducedMotion, setReducedMotion] = useState(false);
   const [reducedTransparency, setReducedTransparency] = useState(false);
   const [headerHeight, setHeaderHeight] = useState(118);
   useEffect(() => {

@@ -2,7 +2,8 @@
 import React, { useState,useEffect } from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createDrawerNavigator }    from '@react-navigation/drawer';
-import { View, Text, Keyboard, Platform, useWindowDimensions } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
+import { View, Text, Keyboard, Platform, useWindowDimensions, Animated, Easing } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../context/ThemeContext';
 import DrawerContent from '../components/DrawerContent';
@@ -20,6 +21,36 @@ import ApprovalsScreen from '../screens/main-agent/ApprovalsScreen';
 
 const Tab    = createBottomTabNavigator();
 const Drawer = createDrawerNavigator();
+
+// Bottom tabs do not animate their scenes by default. Give each focused page a
+// short native-driver entrance so navigation feels continuous without delaying taps.
+function withTabTransition(Screen) {
+  function TransitionScreen(props) {
+    const opacity = React.useRef(new Animated.Value(0)).current;
+    const translateY = React.useRef(new Animated.Value(9)).current;
+    useFocusEffect(React.useCallback(() => {
+      opacity.setValue(0);
+      translateY.setValue(9);
+      const entrance = Animated.parallel([
+        Animated.timing(opacity, { toValue: 1, duration: 210, easing: Easing.out(Easing.cubic), useNativeDriver: true, isInteraction: false }),
+        Animated.timing(translateY, { toValue: 0, duration: 240, easing: Easing.out(Easing.cubic), useNativeDriver: true, isInteraction: false }),
+      ]);
+      entrance.start();
+      return () => entrance.stop();
+    }, [opacity, translateY]));
+    return <Animated.View style={{ flex: 1, opacity, transform: [{ translateY }] }}>
+      <Screen {...props} />
+    </Animated.View>;
+  }
+  TransitionScreen.displayName = 'TabTransition';
+  return TransitionScreen;
+}
+
+const OverviewTab = withTabTransition(OverviewScreen);
+const QueueTab = withTabTransition(QueueScreen);
+const TransfersTab = withTabTransition(TransfersScreen);
+const AgentsTab = withTabTransition(AgentsScreen);
+const ApprovalsTab = withTabTransition(ApprovalsScreen);
 
 export function MainTabBar({state,descriptors,navigation}) {
   const {colors}=useAgentUI();const insets=useSafeAreaInsets();
@@ -72,35 +103,35 @@ function MainTabs() {
     >
       <Tab.Screen
         name="Overview"
-        component={OverviewScreen}
+        component={OverviewTab}
         options={{
           tabBarLabel: tr('overview'),
         }}
       />
       <Tab.Screen
         name="Queue"
-        component={QueueScreen}
+        component={QueueTab}
         options={{
           tabBarLabel: tr('queue'),
         }}
       />
       <Tab.Screen
         name="Transfers"
-        component={TransfersScreen}
+        component={TransfersTab}
         options={{
           tabBarLabel: tr('transfers'),
         }}
       />
       <Tab.Screen
         name="Agents"
-        component={AgentsScreen}
+        component={AgentsTab}
         options={{
           tabBarLabel: tr('agents'),
         }}
       />
       <Tab.Screen
         name="Approvals"
-        component={ApprovalsScreen}
+        component={ApprovalsTab}
         options={{
           tabBarLabel: tr('approvals'),
         }}
