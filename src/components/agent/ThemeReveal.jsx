@@ -132,7 +132,7 @@ export function ThemeReveal({ children }) {
       const [bounds, bitmap] = await Promise.race([
         Promise.all([
           new Promise(resolve => frame.current?.measureInWindow((x, y, width, height) => resolve({ x, y, width, height }))),
-          captureRef(frame, { format: 'png', result: 'base64' }),
+          captureRef(frame, { format: 'jpg', quality: 0.84, result: 'base64' }),
         ]),
         new Promise((_, reject) => { timeout = setTimeout(() => reject(new Error('Capture unavailable')), 350); }),
       ]);
@@ -143,9 +143,9 @@ export function ThemeReveal({ children }) {
       const y = Math.max(0, Math.min(bounds.height, (point?.y ?? 40) - bounds.y));
       radius.value = 0;
       pending.current = { preference, radius: Math.hypot(Math.max(x, bounds.width - x), Math.max(y, bounds.height - y)) + 4 };
-      setSnapshot({ uri: `data:image/png;base64,${bitmap}`, x, y, width: bounds.width, height: bounds.height });
+      setSnapshot({ uri: `data:image/jpeg;base64,${bitmap}`, x, y, width: bounds.width, height: bounds.height });
       // A failed image decode must never leave a frozen screen on top of the app.
-      watchdog.current = setTimeout(() => { commit(preference); cancelAnimation(radius); finish(); }, 1400);
+      watchdog.current = setTimeout(() => { commit(preference); cancelAnimation(radius); finish(); }, 2600);
     } catch {
       clearTimeout(timeout);
       if (alive.current) { commit(preference); finish(); }
