@@ -8,7 +8,9 @@ import { agentColors } from './agent/agentTheme';
 import { SWIFT_WINGS } from './SwiftWakalaMark';
 
 export function useReducedMotion() {
-  const [reduced, setReduced] = useState(true);
+  // Default to motion enabled while the OS preference is being read.
+  // Starting reduced made every first interaction render as a static control.
+  const [reduced, setReduced] = useState(false);
   useEffect(() => {
     let active = true, updated = false;
     const sub = AccessibilityInfo.addEventListener('reduceMotionChanged', value => { updated = true; if (active) setReduced(value); });
