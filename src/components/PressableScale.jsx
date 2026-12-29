@@ -1,7 +1,8 @@
-import { useReducedMotion } from './Loader';
 // src/components/PressableScale.jsx
-import React, { useEffect,useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Animated, TouchableOpacity } from 'react-native';
+
+import { useReducedMotion } from './Loader';
 
 /**
  * PressableScale — drop-in replacement for TouchableOpacity.
@@ -20,19 +21,27 @@ export default function PressableScale({
   onLongPress,
   style,
   scaleDown = 0.96,
-  tension   = 280,
-  friction  = 10,
-  disabled  = false,
+  tension = 280,
+  friction = 10,
+  disabled = false,
   ...props
 }) {
   const scale = useRef(new Animated.Value(1)).current;
-  const reduced=useReducedMotion();
-  useEffect(()=>{if(reduced||disabled){scale.stopAnimation();scale.setValue(1);}return()=>scale.stopAnimation();},[reduced,disabled,scale]);
+  const reduced = useReducedMotion();
+
+  useEffect(() => {
+    if (reduced || disabled) {
+      scale.stopAnimation();
+      scale.setValue(1);
+    }
+
+    return () => scale.stopAnimation();
+  }, [reduced, disabled, scale]);
 
   const onIn = () => {
     if (disabled || reduced) return;
     Animated.spring(scale, {
-      toValue:         scaleDown,
+      toValue: scaleDown,
       useNativeDriver: true,
       tension,
       friction,
@@ -40,9 +49,9 @@ export default function PressableScale({
   };
 
   const onOut = () => {
-    if(reduced||disabled)return;
+    if (reduced || disabled) return;
     Animated.spring(scale, {
-      toValue:         1,
+      toValue: 1,
       useNativeDriver: true,
       tension,
       friction,
@@ -61,9 +70,7 @@ export default function PressableScale({
       accessibilityState={{ disabled }}
       {...props}
     >
-      <Animated.View style={[style, { transform: [{ scale }] }]}>
-        {children}
-      </Animated.View>
+      <Animated.View style={[style, { transform: [{ scale }] }]}>{children}</Animated.View>
     </TouchableOpacity>
   );
 }

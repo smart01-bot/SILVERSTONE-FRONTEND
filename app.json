@@ -41,12 +41,7 @@
         }
       }
     },
-    "plugins": [
-      "expo-system-ui",
-      "expo-font",
-      "expo-secure-store",
-      "expo-splash-screen"
-    ],
+    "plugins": ["expo-system-ui", "expo-font", "expo-secure-store", "expo-splash-screen"],
     "extra": {
       "eas": {
         "projectId": "bde2a248-8bd8-4716-984f-41ca5a9a93e9"

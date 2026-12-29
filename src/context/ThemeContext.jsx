@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 import { useColorScheme } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as SystemUI from 'expo-system-ui';
+
 import { LIGHT, DARK } from '../constants/theme';
 import { useTr } from '../constants/translations';
 import { agentColors } from '../components/agent/agentTheme';
@@ -19,6 +20,7 @@ export function ThemeProvider({ children }) {
 
   useEffect(() => {
     let active = true;
+
     (async () => {
       try {
         const [savedPref, savedLang] = await Promise.all([
@@ -26,20 +28,25 @@ export function ThemeProvider({ children }) {
           AsyncStorage.getItem('silverstone_lang'),
         ]);
         if (!active) return;
+
         if (savedPref === 'light' || savedPref === 'dark') {
           setUserPreference(savedPref);
         }
+
         if (savedLang === 'sw' || savedLang === 'en') setLangState(savedLang);
       } catch {
         // Fall back to the device theme if preferences cannot be read.
-      } finally { if (active) setThemeReady(true); }
+      } finally {
+        if (active) setThemeReady(true);
+      }
     })();
-    return () => { active = false; };
+
+    return () => {
+      active = false;
+    };
   }, []);
 
-  const isDark = userPreference
-    ? userPreference === 'dark'
-    : deviceScheme === 'dark';
+  const isDark = userPreference ? userPreference === 'dark' : deviceScheme === 'dark';
 
   useEffect(() => {
     // Android exposes the Activity's native backdrop during IME resize frames.
@@ -48,7 +55,7 @@ export function ThemeProvider({ children }) {
   }, [isDark]);
 
   // preference: 'light' | 'dark' | 'auto'
-  const setTheme = async (preference) => {
+  const setTheme = async preference => {
     if (preference === 'auto') {
       setUserPreference(null);
       await AsyncStorage.removeItem('silverstone_theme_preference');
@@ -58,19 +65,27 @@ export function ThemeProvider({ children }) {
     }
   };
 
-  const setLang = async (l) => {
+  const setLang = async l => {
     setLangState(l);
     await AsyncStorage.setItem('silverstone_lang', l);
   };
 
   const theme = isDark ? DARK : LIGHT;
-  const tr    = useTr(lang);
+  const tr = useTr(lang);
 
   return (
-    <ThemeContext.Provider value={{
-      theme, isDark, setTheme, userPreference, themeReady,
-      lang, setLang, tr,
-    }}>
+    <ThemeContext.Provider
+      value={{
+        theme,
+        isDark,
+        setTheme,
+        userPreference,
+        themeReady,
+        lang,
+        setLang,
+        tr,
+      }}
+    >
       {children}
     </ThemeContext.Provider>
   );

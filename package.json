@@ -12,7 +12,9 @@
     "test": "node --test tests/*.test.mjs",
     "icons:generate": "node scripts/generate-app-icons.cjs",
     "build:check": "expo export --platform android --output-dir dist --max-workers 2",
-    "build": "npm run build:check"
+    "build": "npm run build:check",
+    "format": "prettier --write . --ignore-unknown",
+    "format:check": "prettier --check . --ignore-unknown"
   },
   "engines": {
     "node": ">=20.19.4"
@@ -55,6 +57,7 @@
   "devDependencies": {
     "@babel/core": "^7.29.0",
     "@types/react": "~18.2.79",
+    "prettier": "3.6.2",
     "sharp": "^0.35.5",
     "typescript": "~5.9.2"
   },

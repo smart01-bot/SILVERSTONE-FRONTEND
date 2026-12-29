@@ -1,0 +1,13 @@
+* text=auto eol=lf
+
+# Preserve binary media without line-ending conversion.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.pdf binary
+*.ttf binary
+*.otf binary
+*.woff binary
+*.woff2 binary

@@ -1,0 +1,11 @@
+# Generated dependency metadata. Keep this file managed by npm.
+package-lock.json
+
+# Git history is not project source.
+.git/
+
+# Generated build output and installed dependencies.
+node_modules/
+.expo/
+dist/
+web-build/
